@@ -415,7 +415,6 @@ dependencies = [
  "panic-halt",
  "rand_core 0.9.3",
  "ufmt",
- "wyhash",
 ]
 
 [[package]]
@@ -935,15 +934,6 @@ name = "writeable"
 version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9edde0db4769d2dc68579893f2306b26c6ecfbe0ef499b013d731b7b9247e0b9"
-
-[[package]]
-name = "wyhash"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ca4d373340c479fd1e779f7a763acee85da3e423b1a9a9acccf97babcc92edbb"
-dependencies = [
- "rand_core 0.9.3",
-]
 
 [[package]]
 name = "xml-rs"

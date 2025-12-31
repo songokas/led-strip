@@ -6,17 +6,18 @@ use apds9960::Apds9960;
 use arduino_hal::I2c;
 use panic_halt as _;
 
-use rand_core::{RngCore, SeedableRng};
-use wyhash::WyRng;
+use rand_core::RngCore;
 
 use crate::{
     clock::millis_init,
-    led_strip::{LedStrip, AVAILABLE_LIGHTS},
+    led_strip::{LedStrip, RgbColor},
+    random::CountingRng,
     sensors::{Gesture, LightSensor, MotionSensor, SensorDevice, SensorDeviceMode},
 };
 
 mod clock;
 mod led_strip;
+mod random;
 mod sensors;
 
 const SWITCH_ON_PROXIMITY: u8 = 20;
@@ -56,7 +57,7 @@ fn main() -> ! {
     let mut sensor_mode = SensorDeviceMode::Light(light_sensor);
 
     let mut current_lux = 0;
-    let mut current_color = 0;
+    let mut current_color = RgbColor::Green;
     let mut gesture_data = [0; 6 * 4];
 
     // pwm example
@@ -75,6 +76,8 @@ fn main() -> ! {
         pin: pins.d2.into_pull_up_input(),
     };
     let random_pin = pins.a1.into_analog_input(&mut adc);
+
+    let mut rng = CountingRng::new(random_pin.analog_read(&mut adc) as u64);
 
     ufmt::uwriteln!(&mut serial, "Start",).unwrap();
 
@@ -95,21 +98,12 @@ fn main() -> ! {
                                 gesture_data
                             )
                             .unwrap();
-                            let random_analog_signal = random_pin.analog_read(&mut adc);
-                            let random_gesture_signal: [u8; 8] =
-                                gesture_data[0..8].try_into().unwrap();
-                            let random_signal = u64::from_be_bytes(random_gesture_signal)
-                                .wrapping_mul(random_analog_signal as u64);
-                            let mut rng = WyRng::seed_from_u64(random_signal);
-                            current_color = rng.next_u32() as usize % AVAILABLE_LIGHTS.len();
+                            rng.seed(&gesture_data);
 
-                            ufmt::uwriteln!(
-                                &mut serial,
-                                "Signal {:?} Color index {}",
-                                random_signal,
-                                current_color
-                            )
-                            .unwrap();
+                            current_color = rng.next_u32().into();
+
+                            ufmt::uwriteln!(&mut serial, "Color {:?}", current_color).unwrap();
+
                             led.on(current_color);
                             arduino_hal::delay_ms(1000);
                             SensorDeviceMode::Light(sensor.into())
