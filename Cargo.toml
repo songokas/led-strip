@@ -15,7 +15,11 @@ panic-halt = "1.0.0"
 ufmt = "0.2.0"
 nb = "1.1.0"
 embedded-hal = "1.0"
+hal = { version = "0.2", package = "embedded-hal" }
 apds9960 = "0.1.0"
+avr-device = { version = "0.8.0", features = ["atmega328p"] }
+wyhash = "0.6.0"
+rand_core = "0.9.3"
 
 [dependencies.arduino-hal]
 git = "https://github.com/rahix/avr-hal"
