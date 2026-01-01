@@ -6,6 +6,8 @@ use ufmt::derive::uDebug;
 
 use crate::clock::millis;
 
+pub type GestureData = [u8; 24];
+
 pub enum SensorDeviceMode<T> {
     Light(SensorDevice<T, LightSensor>),
     Gesture(SensorDevice<T, GestureSensor>),
@@ -74,7 +76,7 @@ where
         self.sensor.disable_gesture_mode().unwrap();
     }
 
-    pub fn read_gesture(&mut self, gesture_data: &mut [u8; 24]) -> Gesture {
+    pub fn read_gesture(&mut self, gesture_data: &mut GestureData) -> Gesture {
         block!(self.sensor.read_gesture_data(&mut gesture_data[..])).unwrap();
         interpret_gesture(gesture_data)
     }
@@ -168,7 +170,9 @@ pub enum Gesture {
     None,
 }
 
-fn interpret_gesture(gesture_data: &[u8; 24]) -> Gesture {
+// TODO support all gestures
+// at the moment try to identify any movement
+fn interpret_gesture(gesture_data: &GestureData) -> Gesture {
     let mut count = 0;
     for i in gesture_data {
         if i > &4 {

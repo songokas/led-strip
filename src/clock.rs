@@ -1,5 +1,6 @@
 use core::cell::Cell;
 
+// to change modify tc0.tccr0b() prescale function
 const PRESCALER: u32 = 1024;
 const TIMER_COUNTS: u32 = 125;
 
@@ -13,13 +14,7 @@ pub fn millis_init(tc0: arduino_hal::pac::TC0) {
     // and enable its interrupt.
     tc0.tccr0a().write(|w| w.wgm0().ctc());
     tc0.ocr0a().write(|w| w.set(TIMER_COUNTS as u8));
-    tc0.tccr0b().write(|w| match PRESCALER {
-        8 => w.cs0().prescale_8(),
-        64 => w.cs0().prescale_64(),
-        256 => w.cs0().prescale_256(),
-        1024 => w.cs0().prescale_1024(),
-        _ => panic!(),
-    });
+    tc0.tccr0b().write(|w| w.cs0().prescale_1024());
     tc0.timsk0().write(|w| w.ocie0a().set_bit());
 
     // Reset the global millisecond counter

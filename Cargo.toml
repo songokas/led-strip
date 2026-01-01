@@ -11,7 +11,6 @@ test = false
 bench = false
 
 [dependencies]
-panic-halt = "1.0.0"
 ufmt = "0.2.0"
 nb = "1.1.0"
 embedded-hal = "1.0"
@@ -30,6 +29,8 @@ features = ["arduino-nano"]
 panic = "abort"
 lto = true
 opt-level = "s"
+overflow-checks = false
+debug-assertions = false
 
 [profile.release]
 panic = "abort"
@@ -37,3 +38,5 @@ codegen-units = 1
 debug = true
 lto = true
 opt-level = "s"
+overflow-checks = false
+debug-assertions = false
